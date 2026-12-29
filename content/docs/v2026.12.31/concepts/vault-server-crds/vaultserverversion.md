@@ -1,0 +1,101 @@
+---
+title: Vault Server Version | KubeVault Concepts
+menu:
+  docs_v2026.12.31:
+    identifier: vaultserverversion-vault-server-crds
+    name: Vault Server Version
+    parent: vault-server-crds-concepts
+    weight: 15
+menu_name: docs_v2026.12.31
+section_menu_id: concepts
+info:
+  cli: v0.28.0
+  installer: v2026.12.31
+  operator: v0.28.0
+  unsealer: v0.28.0
+  version: v2026.12.31
+---
+
+> New to KubeVault? Please start [here](/docs/v2026.12.31/concepts/README).
+
+# VaultServerVersion
+
+## What is VaultServerVersion
+
+`VaultServerVersion` is a Kubernetes `Custom Resource Definitions` (CRD). It is a **non-namespaced** CRD. The name of this CRD will be used in `.spec.version` field of [VaultServer](/docs/v2026.12.31/concepts/vault-server-crds/vaultserver) CRD. It provides a way to specify the docker images for Vault, Unsealer, and Exporter.
+
+Using a separate CRD for specifying respective docker images allows us to modify the images independently of the KubeVault operator. This also allows users to use their custom images.
+
+```yaml
+apiVersion: catalog.kubevault.com/v1alpha1
+kind: VaultServerVersion
+metadata:
+  name: 'sigilr-2.7.4.0'
+spec:
+  version: 2.7.4
+  exporter:
+    image: ghcr.io/kubevault/vault-exporter:v0.1.1
+  unsealer:
+    image: ghcr.io/kubevault/vault-unsealer:v0.27.0
+  vault:
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
+```
+
+### VaultServerVersion Spec
+
+VaultServerVersion `.spec` contains image information.
+
+```yaml
+apiVersion: catalog.kubevault.com/v1alpha1
+kind: VaultServerVersion
+metadata:
+  name: 'sigilr-2.7.4.0'
+spec:
+  version: 2.7.4
+  exporter:
+    image: ghcr.io/kubevault/vault-exporter:v0.1.1
+  unsealer:
+    image: ghcr.io/kubevault/vault-unsealer:v0.27.0
+  vault:
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
+```
+
+`.spec` contains following fields:
+
+#### spec.version
+
+`spec.version` is a required field that specifies the original version of Vault (or OpenBao, for the OpenBao and Sigilr distributions) that has been used to build the docker image specified in `spec.vault.image` field.
+
+#### spec.deprecated
+
+`spec.deprecated` is an optional field that specifies whether the specified docker images are supported by the current KubeVault operator. The default value of this field is false.
+
+#### spec.vault.image
+
+`spec.vault.image` is a required field that specifies the docker image which will be used for Vault.
+
+```yaml
+spec:
+  vault:
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
+```
+
+#### spec.unsealer.image
+
+`spec.unsealer.image` is a required field that specifies the docker image which will be used for Unsealer.
+
+```yaml
+spec:
+  unsealer:
+    image: ghcr.io/kubevault/vault-unsealer:v0.27.0
+```
+
+#### spec.exporter.image
+
+`spec.exporter.image` is a required field that specifies the docker image which will be used to export Prometheus metrics.
+
+```yaml
+spec:
+  exporter:
+    image: ghcr.io/kubevault/vault-exporter:v0.1.1
+```
